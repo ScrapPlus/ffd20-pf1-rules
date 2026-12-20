@@ -12,7 +12,12 @@
   const actor = await Actor.create({
     name: "FFd20 MP Test",
     type: "character",
-    system: { abilities: { int: { value: 18 }, wis: { value: 10 }, cha: { value: 10 } } },
+    system: {
+      abilities: {
+        str: { value: 10 }, dex: { value: 10 }, con: { value: 10 },
+        int: { value: 18 }, wis: { value: 10 }, cha: { value: 10 },
+      },
+    },
   });
   try {
     await actor.createEmbeddedDocuments("Item", [
