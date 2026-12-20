@@ -308,6 +308,44 @@
       "pilot": "Pilot",
       "repair": "Repair",
       "technology": "Technology"
+    },
+    "MP": {
+      "BonusFlavor": "Bonus MP: {class}, {ability}, spell level {level}",
+      "RecoveryLevels": "MP recovery: caster levels",
+      "RecoveryShort": "Rest",
+      "RecoveryHint": "MP recovered by a full night's rest (caster levels plus casting modifier)",
+      "ClassHeader": "FFd20 Mana Points",
+      "Progression": "MP progression",
+      "Auto": "Calculate MP from table",
+      "AutoHint": "Yes uses the FFd20 MP table for the progression; Half gives half of it; No uses the manual MP below.",
+      "Manual": "Manual MP",
+      "CastingStat": "Casting ability (bonus MP and recovery)",
+      "Source": "MP source",
+      "SourceHint": "Spell points for this profile come from the character's FFd20 MP pool, or from the profile's own spell point formula.",
+      "SourceDefault": "World default ({mode})",
+      "SourcePool": "Shared MP pool",
+      "SourceOwn": "This profile's own spell points"
+    },
+    "Materia": {
+      "Type": "Materia type",
+      "Rarity": "Rarity",
+      "Fits": "Fits in",
+      "Slotted": "Slotted",
+      "Host": "Slotted into",
+      "NoHost": "Nothing",
+      "HostHint": "Pick the weapon or armor holding this materia. It then lists this materia on its own sheet.",
+      "SlottedHere": "Slotted materia",
+      "InHost": "in {name}"
+    },
+    "Settings": {
+      "MPPool": {
+        "Name": "Spell points use the FFd20 MP pool",
+        "Hint": "Spellcasting profiles that use spell points spend from the character's shared MP pool. Each profile can override this on its sheet."
+      },
+      "MPCost": {
+        "Name": "Default MP cost",
+        "Hint": "Formula for a spell's MP cost when the spell sets none. FFd20 uses the spell level (@sl)."
+      }
     }
   }
 }

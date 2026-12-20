@@ -14,7 +14,22 @@ The FFd20 content (classes, spells, gear, bestiary) is in [ffd20-pf1](https://gi
 - Change targets `mmp` (max MP) and `mprec` (MP recovery).
 - `pf1.config.ffd20`: FFd20 MP tables (class MP by level, spell level progression, casting stats, materia rarity/slots).
 
-## Planned
+## Mana Points (MP)
 
-- MP pool: class MP from the tables, bonus MP from the casting stat, MP recovery on rest, temp MP, spells spending MP, MP damage.
-- FFd20 4th spellbook, multi-school labels, materia slotting.
+- **Max MP** is worked out for you from each class's MP settings, shown in an *FFd20 Mana Points* section on the class sheet: MP progression (non-caster, 1/2, 3/4, full...), whether to use the FFd20 table (yes, half, or no for a manual value) and the casting ability. Bonus MP from the casting ability is added for each spell level the class can cast. More MP can be added with Changes targeting *Mana Points*.
+- **MP on the sheet**: an MP box next to hit points with current, max (hover for the sources), temp MP and rest recovery. Type `+5` or `-3` to adjust.
+- **Spells cost MP.** Spellcasting profiles that use spell points spend from the shared MP pool, temp MP first. The default cost is the spell level (world setting *Default MP cost*); a spell's own spell point cost overrides it. Each profile can choose *Shared MP pool* or *This profile's own spell points* on its sheet; the world setting picks the default.
+- **MP damage**: damage that is entirely of the MP type comes off MP instead of hit points. Negative values restore MP.
+- **Resting** restores MP equal to caster levels of casting classes (half-casters from 4th level) plus the casting modifier, doubled with long-term care. Add more with Changes targeting *MP Recovery*.
+- **Token bars** can show `attributes.mp`.
+- Macros: `game.modules.get("ffd20-pf1-rules").api.mp.spendMP(actor, 3)` spends 3 MP; `setMP(actor, { value, temp })` sets it.
+
+Data: the actor keeps `flags.ffd20-pf1.mp = { offset, temp }` (current MP is max plus offset, like PF1 hit points). Derived values are at `actor.system.attributes.mp` and `@attributes.mp` in formulas. Class settings are in `flags.ffd20-pf1.mp = { progression, auto, castingStat, manual }`.
+
+## Spellbooks
+
+PF1 v12 keeps spellcasting in *spellcasting profile* items, and an actor can have as many as it needs, so FFd20's 4th spellbook needs no extra code. Old FFd20 actors with a quaternary spellbook are migrated by PF1 like the other three.
+
+## Materia
+
+Materia are equipment with the *Materia* sub-type. Their sheet gets a Materia section: materia type, rarity, which slots it fits, which slot it is in, and (on an actor) the weapon or armor it is slotted into. That weapon or armor then lists its slotted materia, and the inventory shows each materia's rarity and where it is slotted.

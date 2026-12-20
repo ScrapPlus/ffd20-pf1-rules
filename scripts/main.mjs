@@ -7,6 +7,8 @@
  */
 import { CONFIG_ADDITIONS, FFD20, CONDITIONS } from "./data.mjs";
 import { DAMAGE_TYPES } from "./damage-types.mjs";
+import { initMP, setupMP, registerMPSettings, api as mpApi } from "./mp.mjs";
+import { initMateria, api as materiaApi } from "./materia.mjs";
 
 export const MODULE_ID = "ffd20-pf1-rules";
 
@@ -110,6 +112,9 @@ function extendConfig() {
 
 Hooks.once("init", () => {
   extendConfig();
+  registerMPSettings();
+  initMP();
+  initMateria();
 
   // Safety net in case the registry hooks above did not fire
   if (pf1.registry?.damageTypes) registerDamageTypes(pf1.registry.damageTypes);
@@ -121,6 +126,10 @@ Hooks.once("init", () => {
     }
   }
 
-  game.modules.get(MODULE_ID).api = { config: FFD20 };
+  game.modules.get(MODULE_ID).api = { config: FFD20, mp: mpApi, materia: materiaApi };
   log("initialized");
+});
+
+Hooks.once("setup", () => {
+  setupMP();
 });
