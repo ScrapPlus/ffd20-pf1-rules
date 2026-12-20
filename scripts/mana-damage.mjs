@@ -2,7 +2,7 @@
  * MP damage on attacks, chat cards, the Apply Damage dialog and inline @Damage links.
  *
  * In the FFd20 system an action (an attack or spell use) had a "MP Damage" checkbox. When ticked:
- *   - the chat card said "MP Damage" (or "MP Healing"),
+ *   - the chat card got an "MP Damage" (or "MP Healing") tag among its properties,
  *   - clicking Apply took the damage off the target's MP instead of their HP.
  * The Apply Damage dialog also had an MP option, and inline links could say "this is MP damage".
  *
@@ -74,7 +74,7 @@ function onRenderActionSheet(app, html) {
   label.className = "checkbox ffd20-manadamage";
   label.dataset.tooltip = game.i18n.localize("FFD20PF1.ManaDamage.Hint");
   // No `name` attribute on purpose: PF1's form handler would try to save it as a real action field and fail.
-  label.innerHTML = `<input type="checkbox" ${isManaAction(action) ? "checked" : ""}> ${game.i18n.localize("FFD20.ManaDamage")}`;
+  label.innerHTML = `<input type="checkbox" ${isManaAction(action) ? "checked" : ""}> ${game.i18n.localize("FFD20PF1.ManaDamage.Label")}`;
   nonlethal.after(label);
 
   const input = label.querySelector("input");
@@ -98,14 +98,14 @@ function patchActionUse() {
   const ActionUse = pf1.components.ActionUse;
   const proto = ActionUse.prototype; // methods shared by every ActionUse live on the prototype
 
-  // a) The property labels under the card ("Nonlethal", "Touch" ...). Add "MP Damage" / "MP Healing".
+  // a) The property tags on the card ("Nonlethal", "Touch" ...). Add "MP Damage" / "MP Healing".
   const origLabels = proto.addGenericPropertyLabels;
   proto.addGenericPropertyLabels = function (...args) {
     // `this` is the ActionUse. `origLabels.apply(this, args)` runs PF1's version with the same `this` and arguments.
     const properties = origLabels.apply(this, args);
     if (isManaAction(this.action)) {
       const healing = this.action.isHealing ?? this.shared?.isHealing;
-      properties.push(game.i18n.localize(healing ? "FFD20PF1.ManaDamage.Healing" : "FFD20.ManaDamage"));
+      properties.push(game.i18n.localize(healing ? "FFD20PF1.ManaDamage.Healing" : "FFD20PF1.ManaDamage.Label"));
     }
     return properties;
   };

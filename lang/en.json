@@ -354,7 +354,8 @@
     "ManaDamage": {
       "Hint": "Damage from this action goes to the target's MP instead of HP.",
       "Healing": "MP Healing",
-      "ToMP": "Apply to MP"
+      "ToMP": "Apply to MP",
+      "Label": "MP Damage"
     },
     "Multischool": {
       "Label": "Schools",
