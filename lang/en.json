@@ -1,0 +1,313 @@
+{
+  "FFD20": {
+    "AbilityShortCha": "Cha",
+    "AbilityShortInt": "Int",
+    "AbilityShortIntAndWis": "Int and Wis",
+    "AbilityShortWis": "Wis",
+    "ClassMPType": {
+      "Progression": {
+        "AdvFullCaster": "Advanced Full Caster",
+        "DimFullCaster": "Dimished Full Caster",
+        "DimPacman": "Dimished 3/4th Caster",
+        "FullCaster": "Full Caster",
+        "HalfCaster": "1/2 Caster",
+        "NonCaster": "Non-Caster",
+        "Pacman": "3/4th Caster"
+      }
+    },
+    "ClassSubType": {
+      "Base": "Base Class",
+      "BaseArc": "Base Class Archetype",
+      "Core": "Core Class",
+      "CoreArc": "Core Class Archetype",
+      "Hybrid": "Hybrid Class",
+      "HybridArc": "Hybrid Class Archetype"
+    },
+    "Condition": {
+      "antagonized": "Antagonized",
+      "banished": "Banished",
+      "berserk": "Berserk",
+      "charmed": "Charmed",
+      "cursed": "Cursed",
+      "dimmed": "Dimmed",
+      "disease": "Disease",
+      "drenched": "Drenched",
+      "fascinated": "Fascinated",
+      "frog": "Frog",
+      "frozen": "Frozen",
+      "illuminated": "Illuminated",
+      "immobilized": "Immobilized",
+      "mini": "Mini",
+      "poison": "Poison",
+      "reversed": "Reversed",
+      "sapped": "Sapped",
+      "silenced": "Silenced",
+      "slow": "Slow",
+      "squalled": "Squalled",
+      "static": "Static",
+      "statue": "Statue",
+      "stop": "Stop",
+      "unlucky": "Unlucky",
+      "weighted": "Weighted",
+      "zombie": "Zombie"
+    },
+    "CreatureSubTypes": {
+      "Primal": "Primal",
+      "aegyl": "Aegyl",
+      "albhed": "Al Bhed",
+      "amaljaa": "Amalj'aa",
+      "antica": "Antica",
+      "archfiend": "Archfiend",
+      "aura": "Au Ra",
+      "avian": "Avian",
+      "bangaa": "Bangaa",
+      "bomb": "Bomb",
+      "boss": "Boss",
+      "burmecian": "Burmecian",
+      "centaur": "Centaur",
+      "cieth": "Cie'th",
+      "dracobaltian": "Dracobaltian",
+      "elvaan": "Elvaan",
+      "forgiven": "Forgiven",
+      "galka": "Galka",
+      "garif": "Garif",
+      "garlean": "Garlean",
+      "genome": "Genome",
+      "gnath": "Gnath",
+      "goblin": "Goblin",
+      "gria": "Gria",
+      "guado": "Guado",
+      "halfbreed": "Half-Breed",
+      "halfgigas": "Half-Gigas",
+      "holy": "Holy",
+      "humanoid": "Humanoid",
+      "hume": "Hume",
+      "hypello": "Hypello",
+      "ice": "Ice",
+      "immortal": "Immortal",
+      "ixal": "Ixal",
+      "kindred": "Kindred",
+      "kobold": "Kobold",
+      "kojin": "Kojin",
+      "lambkin": "Lambkin",
+      "lamia": "Lamia",
+      "lightning": "Lightning",
+      "livingconstruct": "Living Construct",
+      "lizardman": "Lizardman",
+      "loporrit": "Loporrit",
+      "machina": "Machina",
+      "mandragora": "Mandragora",
+      "matanga": "Matanga",
+      "merfolk": "Merfolk",
+      "miniboss": "Mini-Boss",
+      "mithra": "Mithra",
+      "moogle": "Moogle",
+      "moomba": "Moomba",
+      "namazu": "Namazu",
+      "nonelemental": "Non-elemental",
+      "numou": "Nu Mou",
+      "palico": "Palico",
+      "pupu": "PuPu",
+      "qiqirn": "Qiqirn",
+      "qu": "Qu",
+      "quadav": "Quadav",
+      "roegadyn": "Roegadyn",
+      "ronso": "Ronso",
+      "sahagin": "Sahagin",
+      "seeq": "Seeq",
+      "setolion": "Seto Lion",
+      "shadow": "Shadow",
+      "shindroid": "Shindroid",
+      "sineater": "Sin Eater",
+      "superboss": "Super Boss",
+      "sylph": "Sylph",
+      "syricta": "Syricta",
+      "tarutaru": "Tarutaru",
+      "tonkin": "Tonkin",
+      "vanuvanu": "Vanu Vanu",
+      "varg": "Varg",
+      "viera": "Viera",
+      "wind": "Wind",
+      "yagudo": "Yagudo"
+    },
+    "DamageTypes": {
+      "dark": {
+        "Label": "Dark/Shadow"
+      },
+      "earth": {
+        "Label": "Earth"
+      },
+      "ice": {
+        "Label": "Ice"
+      },
+      "light": {
+        "Label": "Light/Holy"
+      },
+      "lightning": {
+        "Label": "Lightning"
+      },
+      "nonElemental": {
+        "Label": "Non-Elemental"
+      },
+      "water": {
+        "Label": "Water"
+      },
+      "wind": {
+        "Label": "Wind"
+      }
+    },
+    "EquipSlots": {
+      "anySlot": "Any Slot",
+      "armorShieldSlot": "Armor or Shield Slot",
+      "armorSlot": "Armor Slot",
+      "otherSlot": "Other Slot",
+      "shieldSlot": "Shield Slot",
+      "weaponArmorSlot": "Weapon or Armor Slot",
+      "weaponSlot": "Weapon Slot"
+    },
+    "Half": "Half",
+    "Language": {
+      "aegyllan": "Aegyllan",
+      "albhedian": "Albhedian",
+      "amaljaa": "Amalj’aa",
+      "antican": "Antican",
+      "auroran": "Auroran",
+      "banganese": "Banganese",
+      "burmecian": "Burmecian",
+      "elvaan": "Elvaan",
+      "enochian": "Enochian",
+      "galkan": "Galkan",
+      "garif": "Garif",
+      "guado": "Guado",
+      "hypello": "Hypello",
+      "kojin": "Kojin",
+      "lalafellan": "Lalafellan",
+      "lupin": "Lupin",
+      "mandragoran": "Mandragoran",
+      "mithran": "Mithran",
+      "moogle": "Moogle",
+      "numish": "Numish",
+      "orcish": "Orcish",
+      "qiqirn": "Qiqirn",
+      "quadav": "Quadav",
+      "queran": "Queran",
+      "roegadyn": "Roegadyn",
+      "ronsaur": "Ronsaur",
+      "sahagin": "Sahagin",
+      "seeq": "Seeq",
+      "thorian": "Thorian",
+      "tonberry": "Tonberry",
+      "umbran": "Umbran",
+      "vanu": "Vanu",
+      "vieran": "Vieran",
+      "yagudo": "Yagudo"
+    },
+    "ManaDamage": "MP Effect",
+    "ManaPoints": "Mana Points",
+    "Materia": {
+      "Rarity": {
+        "Common": "Common",
+        "Legendary": "Legendary",
+        "Rare": "Rare",
+        "Uncommon": "Uncommon"
+      },
+      "Slot": {
+        "Armor": "Armor Slot",
+        "Other": "Other Slot",
+        "Shield": "Shield Slot",
+        "Unslotted": "Unslotted",
+        "Weapon": "Weapon Slot"
+      }
+    },
+    "No": "No",
+    "None": "None",
+    "Proficiency": {
+      "Weapon": {
+        "chef": "Chef Weaponry",
+        "exotic": "Exotic Weaponry",
+        "power": "Power Weaponry"
+      }
+    },
+    "RaceTypes": {
+      "base": "Base",
+      "beastman": "Beastman",
+      "core": "Core"
+    },
+    "RacialTraitCategories": {
+      "alternate": "Alternate",
+      "standard": "Standard"
+    },
+    "SpellSchools": {
+      "core": {
+        "Chronomancy": "Chronomancy",
+        "Dark": "Dark",
+        "Elemental": "Elemental",
+        "Enfeebling": "Enfeebling",
+        "Enhancing": "Enhancing",
+        "Healing": "Healing",
+        "Illusion": "Illusion",
+        "Light": "Light",
+        "Misc": "Misc",
+        "Necromancy": "Necromancy",
+        "NonElemental": "Non-Elemental",
+        "Summoning": "Summoning",
+        "Universal": "Universal",
+        "multiSchool": "Multi-School"
+      }
+    },
+    "Subtypes": {
+      "Item": {
+        "consumable": {
+          "alchContact": {
+            "Single": "Alchemical Contact"
+          },
+          "alchIngested": {
+            "Single": "Alchemical Ingested"
+          },
+          "alchInhaled": {
+            "Single": "Alchemical Inhaled"
+          },
+          "oil": {
+            "Single": "Oil"
+          }
+        },
+        "equipment": {
+          "materia": {
+            "Single": "Materia",
+            "Types": {
+              "ability": "Ability Materia",
+              "independent": "Independent Materia",
+              "spell": "Spell Materia",
+              "summon": "Summon Materia",
+              "support": "Support Materia"
+            }
+          }
+        },
+        "weapon": {
+          "chef": {
+            "Single": "Chef"
+          },
+          "power": {
+            "Single": "Power"
+          }
+        }
+      }
+    },
+    "WeaponSubtypeLight": "Light",
+    "WeaponSubtypeOneHanded": "One-handed",
+    "WeaponSubtypeRanged": "Ranged",
+    "WeaponSubtypeTwoHanded": "Two-handed",
+    "Yes": "Yes",
+    "mpRecovery": "MP Recovery"
+  },
+  "FFD20PF1": {
+    "SkillPreset": "FFd20 (core skills plus Drive, Knowledge (technology), Navigate, Pilot, Repair)",
+    "Skills": {
+      "drive": "Drive",
+      "navigate": "Navigate",
+      "pilot": "Pilot",
+      "repair": "Repair",
+      "technology": "Technology"
+    }
+  }
+}

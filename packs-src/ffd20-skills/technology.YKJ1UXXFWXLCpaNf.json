@@ -1,0 +1,23 @@
+{
+  "_id": "YKJ1UXXFWXLCpaNf",
+  "_key": "!items!YKJ1UXXFWXLCpaNf",
+  "name": "Technology",
+  "type": "skill",
+  "img": "icons/svg/light.svg",
+  "system": {
+    "ability": "int",
+    "identifier": "technology",
+    "rt": true,
+    "acp": false,
+    "sets": [
+      "adventure"
+    ],
+    "grouping": "knowledge"
+  },
+  "_stats": {
+    "systemId": "pf1",
+    "systemVersion": "12.0",
+    "coreVersion": "14.370"
+  },
+  "flags": {}
+}

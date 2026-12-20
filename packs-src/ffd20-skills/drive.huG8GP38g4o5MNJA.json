@@ -1,0 +1,22 @@
+{
+  "_id": "huG8GP38g4o5MNJA",
+  "_key": "!items!huG8GP38g4o5MNJA",
+  "name": "Drive",
+  "type": "skill",
+  "img": "icons/svg/light.svg",
+  "system": {
+    "ability": "dex",
+    "identifier": "drive",
+    "rt": false,
+    "acp": false,
+    "sets": [
+      "adventure"
+    ]
+  },
+  "_stats": {
+    "systemId": "pf1",
+    "systemVersion": "12.0",
+    "coreVersion": "14.370"
+  },
+  "flags": {}
+}
