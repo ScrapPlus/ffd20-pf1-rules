@@ -13,13 +13,17 @@
  * slotted materia on the weapon or armor that holds them.
  */
 
-import { FLAG } from "./mp.mjs";
+import { FLAG } from "./constants.mjs";
 
+/** Make text safe to put inside HTML (turns < > & " into codes). Use it on anything a user could have typed. */
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
+/** Translate a language key such as "FFD20.Materia.Rarity.Rare" into the player's language (lang/en.json). */
 const loc = (k) => game.i18n.localize(k ?? "");
 
+/** True for materia: equipment whose sub-type is "materia", or that the content marked as materia. */
 export const isMateria = (item) => item?.type === "equipment" && (item.system?.subType === "materia" || !!item.flags?.[FLAG]?.materia);
 
+/** Read a materia's settings in one place, with defaults, so the rest of the file never reads flags directly. */
 function getMateria(item) {
   const f = item.flags?.[FLAG] ?? {};
   return {
@@ -31,6 +35,7 @@ function getMateria(item) {
   };
 }
 
+/** Which FFd20 slot a holder item counts as: weapon, armor, shield or other. */
 function hostSlot(host) {
   if (!host) return "unslotted";
   if (host.type === "weapon" || host.type === "attack") return "weapon";
@@ -67,6 +72,8 @@ function select(name, choices, selected, blank) {
 
 /** Materia section on a materia's own sheet. */
 function renderMateriaSection(app, root, item) {
+  // Build the section as HTML text, put it at the top of the Details tab, then attach change listeners.
+  // Each <select> has a data-ffd20-materia attribute naming the flag it edits, so one listener handles all.
   const tab = root.querySelector('.tab[data-tab="details"]');
   if (!tab) return;
   const m = getMateria(item);
@@ -111,6 +118,8 @@ function renderMateriaSection(app, root, item) {
     el.addEventListener("change", async (ev) => {
       ev.stopPropagation();
       const key = el.dataset.ffd20Materia;
+      // `[`...`]: value` inside { } is a "computed key": the key is built from the text in the backticks.
+      // Saving null removes the value.
       const update = { [`flags.${FLAG}.materia`]: true, [`flags.${FLAG}.${key}`]: el.value || null };
       if (key === "materiaHost") update[`flags.${FLAG}.materiaSlotted`] = hostSlot(item.actor?.items.get(el.value));
       if (key === "materiaSlotted" && el.value === "unslotted") update[`flags.${FLAG}.materiaHost`] = null;
@@ -149,6 +158,11 @@ function renderHostSection(root, item) {
   }
 }
 
+/**
+ * Runs after a weapon or equipment sheet is drawn. Materia get their settings section; weapons and armor
+ * get the list of materia slotted into them. We always remove last render's copy first, because sheets
+ * redraw often and we would otherwise add the section twice.
+ */
 function onRenderItemSheet(app, html) {
   const item = app.item ?? app.document;
   const root = html instanceof HTMLElement ? html : html?.[0];
@@ -184,6 +198,10 @@ function onRenderActorSheet(app, html) {
 }
 
 /** Unslot materia whose host item is deleted. */
+/*
+ * "deleteItem" runs on every connected computer. Checking userId === game.user.id makes only the person who
+ * deleted the item do the clean-up, so it isn't done several times at once.
+ */
 function onDeleteItem(item, _options, userId) {
   if (userId !== game.user.id || !item.actor) return;
   const updates = item.actor.items
@@ -193,6 +211,7 @@ function onDeleteItem(item, _options, userId) {
 }
 
 /** Mark items as materia when their sub-type is switched to materia. */
+/** "preUpdateItem" runs just before an item is saved, and can add to what is saved (`changes`). */
 function onPreUpdateItem(item, changes) {
   const sub = foundry.utils.getProperty(changes, "system.subType");
   if (item.type === "equipment" && sub === "materia" && !item.flags?.[FLAG]?.materia) {

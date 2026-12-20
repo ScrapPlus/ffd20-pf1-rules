@@ -4,6 +4,10 @@ Final Fantasy d20 rules as a module for the **Pathfinder 1e system (v12)** on **
 
 The FFd20 content (classes, spells, gear, bestiary) is in [ffd20-pf1](https://github.com/ScrapPlus/ffd20-pf1), which needs this module.
 
+## Editing the code
+
+The code is commented for people learning JavaScript and Foundry. Start with [docs/EDITING.md](docs/EDITING.md), then the top of `scripts/main.mjs`.
+
 ## What it adds to PF1
 
 - FFd20 spell schools (Chronomancy, Dark, Elemental, Enfeebling, Enhancing, Healing, Light, Non-Elemental, Summoning, multi-school) next to PF1's.
@@ -25,6 +29,24 @@ The FFd20 content (classes, spells, gear, bestiary) is in [ffd20-pf1](https://gi
 - Macros: `game.modules.get("ffd20-pf1-rules").api.mp.spendMP(actor, 3)` spends 3 MP; `setMP(actor, { value, temp })` sets it.
 
 Data: the actor keeps `flags.ffd20-pf1.mp = { offset, temp }` (current MP is max plus offset, like PF1 hit points). Derived values are at `actor.system.attributes.mp` and `@attributes.mp` in formulas. Class settings are in `flags.ffd20-pf1.mp = { progression, auto, castingStat, manual }`.
+
+## MP damage
+
+- **Action checkbox:** an attack or spell action can be marked *MP Damage* on its Details tab, next to *Nonlethal*. Its chat card then says "MP Damage" (or "MP Healing"), and Apply takes it off MP.
+- **Apply Damage dialog:** has an *Apply to MP* checkbox. It is ticked automatically for MP actions and for damage of the MP type.
+- **Inline links:** `@Damage[2d6;mp]` in a journal or description applies to MP. `@Damage[2d6;types=manapoint]` works too.
+
+## Multi-school spells
+
+Spells with the *Multi-School* school show their real schools under the school on the spell sheet. A button opens a checklist to edit them. The spell card shows "Multi-School (Enhancing, Elemental)", and the chat card gets a *Schools* line.
+
+## Class type and parent class
+
+Class sheets show FFd20's class type (Core, Base, Hybrid, and the archetype versions of each) and, for archetypes, the parent class. The parent class box suggests class names from the actor and from the FFd20 compendiums.
+
+## FFd20 elements only (optional)
+
+The world setting *FFd20 elements only* is for games that use only FFd20 material. It hides PF1's Cold, Electricity, Acid, Sonic, Force, Negative and Positive damage. Old PF1 data is translated while the game runs: Cold counts as Ice, Electricity as Lightning, Negative as Dark and Positive as Light, and Acid, Sonic and Force become untyped. Resistances and immunities are translated the same way. Nothing saved is changed, so turning the setting off brings everything back.
 
 ## Spellbooks
 

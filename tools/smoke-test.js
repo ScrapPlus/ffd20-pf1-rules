@@ -70,6 +70,20 @@
     check("spell spends MP", actor.system.attributes.mp.value === before - 2, `(got ${actor.system.attributes.mp.value})`);
     check("default cost formula", spell.system.getDefaultChargeFormula() === "@sl", `(got ${spell.system.getDefaultChargeFormula()})`);
 
+    // An action marked "MP damage" sends damage to MP (mana-damage.mjs)
+    const mpBefore = actor.system.attributes.mp.value;
+    await actor.applyDamage(1, { action: { flags: { [F]: { manadamage: true } } } });
+    check("MP damage action flag", actor.system.attributes.mp.value === mpBefore - 1, `(got ${actor.system.attributes.mp.value})`);
+
+    // Multi-school spells show their schools (multischool.mjs)
+    const [multi] = await actor.createEmbeddedDocuments("Item", [
+      { name: "Blizzaga", type: "spell", system: { level: 3, school: "multi", profile: "primary" }, flags: { [F]: { multischool: ["enfele"] } } },
+    ]);
+    const schools = api.multischool.getSchools(multi);
+    check("multischool split", schools.join(",") === "enf,ele", `(got ${schools.join(",")})`);
+    const labels = multi.getLabels();
+    check("multischool label", !!labels.multischool, `(school label: ${labels.school})`);
+
     // Sheet renders with the MP box
     await actor.sheet.render(true);
     await new Promise((r) => setTimeout(r, 1500));

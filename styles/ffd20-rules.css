@@ -40,3 +40,13 @@
 .ffd20-materia-tag.rarity-uncommon { color: #2e7d32; }
 .ffd20-materia-tag.rarity-rare { color: #1565c0; }
 .ffd20-materia-tag.rarity-legendary { color: #b26a00; }
+.ffd20-school-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25em 1em;
+  margin: 0.5em 0;
+}
+.ffd20-multischool .controls a.disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}

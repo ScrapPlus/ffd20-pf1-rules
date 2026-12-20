@@ -345,7 +345,25 @@
       "MPCost": {
         "Name": "Default MP cost",
         "Hint": "Formula for a spell's MP cost when the spell sets none. FFd20 uses the spell level (@sl)."
+      },
+      "Elements": {
+        "Name": "FFd20 elements only",
+        "Hint": "Hide PF1's Cold, Electricity, Acid, Sonic, Force, Negative and Positive damage. Old data counts Cold as Ice, Electricity as Lightning, Negative as Dark and Positive as Light; Acid, Sonic and Force become untyped. Nothing saved is changed. Reloads the world."
       }
+    },
+    "ManaDamage": {
+      "Hint": "Damage from this action goes to the target's MP instead of HP.",
+      "Healing": "MP Healing",
+      "ToMP": "Apply to MP"
+    },
+    "Multischool": {
+      "Label": "Schools",
+      "Edit": "Choose schools"
+    },
+    "ClassInfo": {
+      "Type": "FFd20 class type",
+      "Parent": "Parent class",
+      "ParentHint": "For archetypes: the class this one is a version of."
     }
   }
 }

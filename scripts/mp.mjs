@@ -16,14 +16,26 @@
  *   points (flag `ffd20-pf1.mpSource` = "pool" | "own"; empty follows the world setting).
  */
 
-export const FLAG = "ffd20-pf1";
-const MODULE_ID = "ffd20-pf1-rules";
+import { inferManaDamage, consumeManaLink } from "./mana-damage.mjs";
+
+import { MODULE_ID, FLAG } from "./constants.mjs";
+
+export { FLAG };
+
+/**
+ * PF1's "Changes" (the bonuses on buffs, feats, classes ...) name a *target* such as "mhp" (max HP).
+ * PF1 turns each target into the data path it should add to. These are our two new targets:
+ *   mmp   -> max MP
+ *   mprec -> MP recovered per rest
+ */
 const MP_PATHS = {
   mmp: "system.attributes.mp.max",
   mprec: "system.attributes.mp.recover",
 };
 
+/** What an FFd20 class uses when a setting is missing: FFd20's own defaults (from its template.json). */
 const CLASS_DEFAULTS = { progression: "noncaster", auto: "yes", castingStat: "noncaster", manual: 0 };
+/** FFd20's "casting stat" choices and the ability scores each one means. "intAndWis" uses both. */
 const ABILITIES = {
   int: ["int"],
   wis: ["wis"],
@@ -31,6 +43,7 @@ const ABILITIES = {
   intAndWis: ["int", "wis"],
 };
 
+/** Only characters and NPCs have MP. Haunts, traps and vehicles don't. (An "arrow function": input => result.) */
 const hasMP = (actor) => ["character", "npc"].includes(actor?.type) && !!actor.system?.attributes;
 
 /* -------------------------------------------- */
@@ -45,7 +58,8 @@ const hasMP = (actor) => ["character", "npc"].includes(actor?.type) && !!actor.s
  */
 export function getClassMP(cls) {
   const flag = cls?.flags?.[FLAG]?.mp ?? {};
-  const out = { ...CLASS_DEFAULTS };
+  const out = { ...CLASS_DEFAULTS }; // `...` copies the defaults into a new object we can change
+  // Use the class's own value wherever it has one; empty values fall back to the default
   for (const key of Object.keys(CLASS_DEFAULTS)) {
     const v = flag[key];
     if (v !== undefined && v !== null && v !== "") out[key] = v;
@@ -55,7 +69,12 @@ export function getClassMP(cls) {
   return out;
 }
 
-/** Highest spell level a class has reached on its MP progression. */
+/**
+ * Highest spell level a class has reached on its MP progression.
+ * The tables in data.mjs are formulas such as "min(floor(((@level)+1)/2),9)" (full caster: 1st level spells
+ * at 1, 2nd at 3, ... 9th at 17). RollPF.safeRollSync works out a formula with values for the @ names,
+ * and never throws on a broken formula, which is why it is used here.
+ */
 function spellLevelFor(progression, level) {
   const formula = pf1.config.ffd20?.classSpellLevelProgression?.[progression];
   if (!formula) return 0;
@@ -67,7 +86,12 @@ function spellLevelFor(progression, level) {
   }
 }
 
-/** Class MP from the FFd20 progression tables. */
+/**
+ * Class MP from the FFd20 progression tables.
+ * `classMPlevels.fullCaster` is a list with one number per class level. Lists count from 0, so level 1 is
+ * entry 0, hence `level - 1`. Levels past the end of the table use its last entry.
+ * Half-casters get no MP before 4th level, like their spells.
+ */
 function tableMana(progression, level, auto) {
   if (progression === "noncaster" || level <= 0) return 0;
   if (progression === "halfCaster" && level < 4) return 0;
@@ -81,6 +105,12 @@ function tableMana(progression, level, auto) {
 /*  Changes                                     */
 /* -------------------------------------------- */
 
+/**
+ * Build one Change the way PF1 builds its own automatic ones (for example HP from class levels).
+ * A MetaChange lives only in memory: it is recreated every time the actor's data is prepared, never saved.
+ * "untypedPerm" (untyped, permanent) bonuses always stack with each other, which is what we want.
+ * `builtIn: true` tells PF1's sheet this came from the rules, not from an item.
+ */
 function metaChange(data) {
   return new pf1.models.components.MetaChange({
     operator: "add",
@@ -98,6 +128,8 @@ function metaChange(data) {
  * @param {object[]} changes
  */
 function addDefaultChanges(actor, changes) {
+  // PF1 calls this through the "pf1.change.defaults" hook every time it prepares an actor.
+  // We only *push* Changes into PF1's list; PF1 then adds them up with every other Change.
   if (!hasMP(actor)) return;
 
   let casterLevels = 0;
@@ -113,7 +145,13 @@ function addDefaultChanges(actor, changes) {
     const amount = mp.auto === "no" ? mp.manual : tableMana(mp.progression, level, mp.auto);
     if (amount) changes.push(metaChange({ formula: amount, target: "mmp", flavor: cls.name }));
 
-    // Bonus MP from the casting ability, for each spell level the class can cast
+    // Bonus MP from the casting ability, for each spell level the class can cast.
+    // FFd20 gives bonus MP the way PF1 gives bonus spells: for spell level N you get one "bonus spell"
+    // if your modifier is at least N, and one more for every 4 points above that. Each bonus spell of
+    // level N is worth N MP. Example, Int +4 and spells up to 3rd level:
+    //   level 1: ceil(4/4)*1 = 1   level 2: ceil(3/4)*2 = 2   level 3: ceil(2/4)*3 = 3   total 6.
+    // The formula is a string with "@abilities.int.mod", so PF1 fills in the current modifier itself,
+    // including buffs and ability damage.
     const abilities = ABILITIES[mp.castingStat] ?? [];
     const maxSpellLevel = spellLevelFor(mp.progression, level);
     for (const abl of abilities) {
@@ -129,7 +167,9 @@ function addDefaultChanges(actor, changes) {
       }
     }
 
-    // MP recovery counts caster levels of casting classes (half-casters from 4th level)
+    // MP recovery counts caster levels of casting classes (half-casters from 4th level).
+    // FFd20's code meant to do this but its test `x !== "" || x !== "noncaster"` is always true,
+    // so it counted every class. Here a class counts only if it has a casting stat.
     if (abilities.length) {
       casterLevels += mp.progression === "halfCaster" ? Math.max(0, level - 3) : level;
       for (const abl of abilities) recoveryAbilities.add(abl);
@@ -147,6 +187,11 @@ function addDefaultChanges(actor, changes) {
   }
 }
 
+/**
+ * PF1 keeps a record ("override") for every data path a Change can touch, so it knows which bonuses
+ * of each type are already applied (two +2 morale bonuses don't stack, for example). It builds these
+ * records only for targets it knows about. This makes an empty one in the same shape for our paths.
+ */
 function makeOverride() {
   const result = { add: Object.create(null), set: Object.create(null) };
   for (const k of Object.keys(pf1.config.bonusTypes)) {
@@ -156,6 +201,10 @@ function makeOverride() {
   return result;
 }
 
+/**
+ * "pf1.change.targets" hook: PF1 asks "which data path does target X change?". For our two targets we
+ * answer by adding the path to `result`. For every other target we do nothing and PF1 answers itself.
+ */
 function onChangeTargets(target, result, actor) {
   const path = MP_PATHS[target];
   if (!path || !hasMP(actor)) return;
@@ -169,7 +218,14 @@ function onChangeTargets(target, result, actor) {
 /*  Data preparation                            */
 /* -------------------------------------------- */
 
-/** Persisted MP state, reading FFd20's old attribute data if that is all there is. */
+/**
+ * The MP values that are saved with the actor.
+ *
+ * Why "offset" instead of "current MP"? Max MP changes when you level up or put on a buff. If we saved
+ * current MP, a character at full MP would stop being at full when max goes up. PF1 stores HP the same
+ * way: it saves how far below max you are (offset 0 = full, -5 = five down) and works out current = max + offset.
+ * `Number(x) || 0` turns missing or broken values into 0.
+ */
 export function getStoredMP(actor) {
   const st = actor?.flags?.[FLAG]?.mp ?? {};
   return {
@@ -179,6 +235,11 @@ export function getStoredMP(actor) {
   };
 }
 
+/**
+ * "pf1.actor.prepareBaseData" hook, at the start of every data preparation. Foundry rebuilds an actor's
+ * calculated values from scratch whenever anything changes, so we create a fresh `system.attributes.mp`
+ * here, with max 0, for the Changes to add to.
+ */
 function onPrepareBase(actor) {
   if (!hasMP(actor)) return;
   const st = getStoredMP(actor);
@@ -192,6 +253,10 @@ function onPrepareBase(actor) {
   };
 }
 
+/**
+ * "pf1.actor.prepareDerivedData" hook, after PF1 has applied all Changes, so max MP and recovery are final.
+ * Round them, work out current MP, and show the pool on spell point spellbooks.
+ */
 function onPrepareDerived(actor) {
   const mp = actor.system?.attributes?.mp;
   if (!mp) return;
@@ -201,6 +266,10 @@ function onPrepareDerived(actor) {
   for (const profile of actor.itemTypes?.spellcasting ?? []) syncProfile(profile.system);
 }
 
+/**
+ * "pf1.rollData" hook: the values formulas can use, like @abilities.int.mod. Adds @attributes.mp.value,
+ * @attributes.mp.max, @attributes.mp.temp and @attributes.mp.recover.
+ */
 function onRollData(doc, result) {
   if (!(doc instanceof Actor)) return;
   const mp = doc.system?.attributes?.mp;
@@ -228,6 +297,10 @@ export function usesPool(profile) {
   return game.settings.get(MODULE_ID, "mpPoolDefault");
 }
 
+/**
+ * Make a pooled spellbook display the MP pool as its spell points. PF1's sheet and its "can I cast this?"
+ * checks read `spellPoints.value` and `spellPoints.max`, so setting those is enough.
+ */
 function syncProfile(system) {
   if (!usesPool(system)) return;
   const mp = system.parent?.actor?.system?.attributes?.mp;
@@ -247,6 +320,8 @@ function syncProfile(system) {
  * @param {{value?: number, temp?: number}} data
  */
 export function mpUpdate(actor, { value, temp } = {}) {
+  // Builds update data only; the caller saves it with actor.update(). Keys like "flags.ffd20-pf1.mp.offset"
+  // are dotted paths: Foundry writes just that one value and leaves the rest of the flags alone.
   const mp = actor.system.attributes.mp;
   const update = {};
   if (Number.isFinite(value)) update[`flags.${FLAG}.mp.offset`] = Math.floor(value) - mp.max;
@@ -272,44 +347,73 @@ export async function setMP(actor, data) {
  */
 export async function spendMP(actor, amount, { clamp = true } = {}) {
   const mp = actor?.system?.attributes?.mp;
-  if (!mp || !amount) return;
-  let value = mp.value;
-  let temp = mp.temp;
+  if (!mp || !amount) return; // no MP pool, or nothing to do
+
+  let value = mp.value; // current MP
+  let temp = mp.temp; // temporary MP
+
   if (amount > 0) {
+    // Spending or damage: take it from temporary MP first, the rest from current MP.
+    // Example: 3 temp MP, spend 5 -> temp becomes 0, current MP goes down by 2.
     const fromTemp = Math.min(temp, amount);
-    temp -= fromTemp;
-    value -= amount - fromTemp;
-    if (clamp) value = Math.max(0, value);
+    temp = temp - fromTemp;
+    value = value - (amount - fromTemp);
+    if (clamp && value < 0) value = 0; // can't go below 0 MP
   }
   else {
-    value = Math.max(value, Math.min(mp.max, value - amount));
-    if (!clamp) value = mp.value - amount;
+    // Restoring (amount is negative, so "minus amount" adds).
+    value = value - amount;
+    // Healing stops at max MP. If MP was already above max (unusual), leave it where it was.
+    if (clamp) value = Math.max(mp.value, Math.min(mp.max, value));
   }
+
   return actor.update(mpUpdate(actor, { value, temp }));
 }
 
-/** Parse "5", "+5" or "-3" against a current value. */
+/**
+ * Read what the player typed in an MP box.
+ *   "12" -> 12 (set it to 12)
+ *   "+5" -> current + 5
+ *   "-3" -> current - 3
+ * Returns null for anything that isn't a number, so the caller can ignore it.
+ */
 function parseInput(raw, current) {
-  const str = String(raw).trim();
-  if (!str) return null;
-  const n = Number(str.replace(/^\+/, ""));
-  if (!Number.isFinite(n)) return null;
-  return /^[+-]/.test(str) ? current + n : n;
+  const text = String(raw).trim();
+  if (text === "") return null;
+
+  const isRelative = text.startsWith("+") || text.startsWith("-");
+  const number = Number(text); // Number("+5") is 5 and Number("-3") is -3
+  if (!Number.isFinite(number)) return null; // "abc" becomes NaN, which is not finite
+
+  if (isRelative) return current + number;
+  return number;
 }
 
 /* -------------------------------------------- */
 /*  Damage, rest, token bars                    */
 /* -------------------------------------------- */
 
+/**
+ * Wrap PF1's actor.applyDamage(). Every way of applying damage ends up here: chat card buttons, the
+ * Apply Damage dialog, token HUD, macros.
+ *
+ * "Wrapping" step by step:
+ *   1. `orig` keeps PF1's original function.
+ *   2. We put our own function in its place on the prototype (the object all actors share methods from).
+ *   3. Ours checks whether this is MP damage. If not, it calls `orig` so PF1 does exactly what it always did.
+ * Using `function` (not an arrow) matters: it makes `this` the actor the method was called on.
+ */
 function patchApplyDamage() {
   const proto = CONFIG.Actor.documentClass.prototype;
   const orig = proto.applyDamage;
   proto.applyDamage = async function (value = 0, options = {}) {
-    if (options.asManaDamage === undefined && options.instances?.length) {
-      options.asManaDamage = options.instances.every((i) => i.types?.has?.("manapoint"));
-    }
+    // An inline "@Damage[...;mp]" link clicked a moment ago counts as an explicit choice
+    if (options.asManaDamage === undefined && consumeManaLink()) options.asManaDamage = true;
+    // Work out whether this is MP damage (checkbox, chat card, action, or damage type). See mana-damage.mjs.
+    options.asManaDamage = inferManaDamage(options);
     if (!options.asManaDamage || !this.system?.attributes?.mp) return orig.call(this, value, options);
 
+    // Same arithmetic PF1 uses for HP: ratio (for example half damage) first, then any flat reduction.
     const ratio = options.ratio ?? 1;
     const reduction = options.reduction ?? 0;
     value = Math.floor(value * ratio);
@@ -324,6 +428,11 @@ function patchApplyDamage() {
   };
 }
 
+/**
+ * "pf1.rest.configure" hook: PF1 has prepared the database updates for a rest and lets modules add to
+ * them before saving. We add the MP recovery to the same actor update, so it is one save, not two.
+ * (An "operation" is one batch of database changes: what to do, to which kind of document, with which data.)
+ */
 function onRestConfigure(actor, options, operations) {
   const mp = actor.system?.attributes?.mp;
   if (!mp || options?.restoreHealth === false) return;
@@ -343,6 +452,10 @@ function onRestConfigure(actor, options, operations) {
   }
 }
 
+/**
+ * Let token bars show MP. Foundry lists the values a bar can show by reading the actor's data model.
+ * MP is not in PF1's model (we calculate it), so we add "attributes.mp" to that list ourselves.
+ */
 function patchTokenBars() {
   const cls = CONFIG.Token.documentClass;
   const orig = cls.getTrackedAttributes;
@@ -361,6 +474,11 @@ function patchTokenBars() {
   };
 }
 
+/**
+ * "modifyTokenAttribute" hook: someone typed into the token's MP bar. Foundry would try to save
+ * system.attributes.mp, which doesn't exist in saved data, so we do the update ourselves and
+ * return false, which tells Foundry to skip its own update.
+ */
 function onModifyTokenAttribute({ attribute, value, isDelta }, _updates, actor) {
   if (attribute !== "attributes.mp") return;
   const mp = actor?.system?.attributes?.mp;
@@ -375,11 +493,17 @@ function onModifyTokenAttribute({ attribute, value, isDelta }, _updates, actor) 
 /*  Spells                                      */
 /* -------------------------------------------- */
 
+/**
+ * Connect PF1's spell point system to the MP pool. PF1 v12 already supports spellbooks that use spell
+ * points; we redirect four of its methods so pooled spellbooks read and spend the actor's MP instead.
+ */
 function patchSpells() {
   const SpellModel = pf1.models.item.SpellModel;
   const SpellcastingModel = pf1.models.item.SpellcastingModel;
 
-  // Spells in a pooled profile pay from the pool
+  // 1. Casting. PF1 calls spell.addCharges(-cost) when a spell is cast (the cost is negative: charges go down).
+  //    For pooled spellbooks we spend MP instead. -value turns "-3 charges" into "spend 3 MP".
+  //    At-will spells (cantrips marked at will) cost nothing, so they go to PF1's version.
   const origAdd = SpellModel.prototype.addCharges;
   SpellModel.prototype.addCharges = async function (value) {
     const profile = this.getProfile?.();
@@ -391,7 +515,8 @@ function patchSpells() {
     return origAdd.call(this, value);
   };
 
-  // Default MP cost: FFd20 charges the spell level
+  // 2. Cost. When a spell has no cost of its own, PF1 asks for a default formula. FFd20's default is "@sl",
+  //    the spell's level (a 3rd level spell costs 3 MP). GMs can change it in the module settings.
   const origFormula = SpellModel.prototype.getDefaultChargeFormula;
   SpellModel.prototype.getDefaultChargeFormula = function (...args) {
     if (this.spellPoints?.enabled && !this.spellPoints?.cost) {
@@ -401,7 +526,8 @@ function patchSpells() {
     return origFormula.apply(this, args);
   };
 
-  // Pooled profiles show the pool as their spell points
+  // 3. Display. After PF1 works out a spellbook's numbers, overwrite its spell points with the pool.
+  //    `rv` (return value) is whatever PF1's version returned; we pass it on unchanged.
   const origFinalize = SpellcastingModel.prototype.finalizeData;
   SpellcastingModel.prototype.finalizeData = function (...args) {
     const rv = origFinalize.apply(this, args);
@@ -409,7 +535,9 @@ function patchSpells() {
     return rv;
   };
 
-  // Editing the spell points on the sheet edits the pool
+  // 4. Typing a number into the spell points box on the Spells tab. PF1 sends that through
+  //    _updateIndirect with subject ["sp"]. For pooled spellbooks, set the pool so current + temp equals
+  //    the typed number. clamp: false lets the GM set any number, even above max.
   const origIndirect = SpellcastingModel.prototype._updateIndirect;
   SpellcastingModel.prototype._updateIndirect = function (subject, value) {
     if (subject?.length === 1 && subject[0] === "sp" && usesPool(this)) {
@@ -420,7 +548,8 @@ function patchSpells() {
     return origIndirect.call(this, subject, value);
   };
 
-  // Resting must not reset a pooled profile's own (unused) points over the pool
+  // 5. Resting. PF1 refills every spellbook's own spell points. A pooled spellbook doesn't use its own
+  //    points (rest recovery for the pool is in onRestConfigure), so return "no changes" for it.
   const origReset = SpellcastingModel.prototype.resetUsage;
   SpellcastingModel.prototype.resetUsage = async function (options = {}) {
     if (usesPool(this)) return options.commit ? undefined : {};
@@ -434,6 +563,10 @@ function patchSpells() {
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 
+/**
+ * Build a <select> dropdown as HTML text. `choices` is { value: label key }. Every text goes through
+ * esc() (escapeHTML), so a name containing < or " can't break the page.
+ */
 function selectHTML(name, choices, selected) {
   const opts = Object.entries(choices)
     .map(([k, label]) => `<option value="${esc(k)}"${k === selected ? " selected" : ""}>${esc(game.i18n.localize(label))}</option>`)
@@ -442,6 +575,11 @@ function selectHTML(name, choices, selected) {
 }
 
 /** MP box next to hit points on character and NPC sheets. */
+/**
+ * "renderActorSheetPF" hook, after PF1 draws a character or NPC sheet. We add plain HTML and our own
+ * event listeners. This avoids copying PF1's templates, so PF1 updates don't overwrite our changes.
+ * The inputs have no `name` attribute on purpose, so PF1's form saving ignores them and ours handles them.
+ */
 function onRenderActorSheet(app, html) {
   const actor = app.actor ?? app.document;
   const mp = actor?.system?.attributes?.mp;
@@ -514,7 +652,10 @@ function onRenderActorSheet(app, html) {
   }
 }
 
-/** MP settings on the class sheet's details tab. */
+/**
+ * MP settings on the class sheet's Details tab: progression, table/half/manual, manual MP, casting stat.
+ * Changing one saves it straight into the class's flags; the actor then recalculates on its own.
+ */
 function onRenderClassSheet(app, html) {
   const item = app.item ?? app.document;
   const root = html instanceof HTMLElement ? html : html?.[0];
@@ -567,7 +708,10 @@ function onRenderClassSheet(app, html) {
   }
 }
 
-/** MP source choice on spellcasting profiles that use spell points. */
+/**
+ * On a spellbook (spellcasting profile) that uses spell points: choose whether it spends the shared MP pool
+ * or its own spell points. Empty means "follow the world setting".
+ */
 function onRenderSpellcastingSheet(app, html) {
   const item = app.item ?? app.document;
   const root = html instanceof HTMLElement ? html : html?.[0];
@@ -606,6 +750,10 @@ function onRenderSpellcastingSheet(app, html) {
 /*  Setup                                       */
 /* -------------------------------------------- */
 
+/**
+ * World settings (Game Settings > Configure Settings > FFd20 Rules). `scope: "world"` means one value
+ * for everyone, and only the GM can change it.
+ */
 export function registerMPSettings() {
   game.settings.register(MODULE_ID, "mpPoolDefault", {
     name: "FFD20PF1.Settings.MPPool.Name",
@@ -626,6 +774,7 @@ export function registerMPSettings() {
   });
 }
 
+/** Called from main.mjs during "init": listen to the hooks this file needs. */
 export function initMP() {
   Hooks.on("pf1.change.defaults", addDefaultChanges);
   Hooks.on("pf1.change.targets", (target, result, { actor } = {}) => onChangeTargets(target, result, actor));
@@ -639,6 +788,7 @@ export function initMP() {
   Hooks.on("renderSpellcastingSheetPF", onRenderSpellcastingSheet);
 }
 
+/** Called from main.mjs during "setup": replace (wrap) PF1 methods. */
 export function setupMP() {
   patchApplyDamage();
   patchSpells();
