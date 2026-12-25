@@ -1,0 +1,52 @@
+/* FFd20 Rules for PF1 */
+.ffd20-mp-box .info-box input.ffd20-mp-input {
+  width: 100%;
+  text-align: center;
+  border: none;
+  background: transparent;
+  font-size: inherit;
+  height: auto;
+  padding: 0;
+}
+.ffd20-mp-box .info-box input.ffd20-mp-input:focus {
+  background: rgba(255, 255, 255, 0.5);
+}
+.ffd20-mp-box h3 {
+  color: #1f5fa6;
+}
+.ffd20-materia-list {
+  list-style: none;
+  margin: 0.25em 0;
+  padding: 0;
+}
+.ffd20-materia-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0.15em 0;
+}
+.ffd20-materia-list img {
+  width: 24px;
+  height: 24px;
+  border: none;
+}
+.ffd20-materia-tag,
+.ffd20-materia-rarity {
+  font-size: 0.8em;
+  opacity: 0.8;
+  margin-left: 0.5em;
+  white-space: nowrap;
+}
+.ffd20-materia-tag.rarity-uncommon { color: #2e7d32; }
+.ffd20-materia-tag.rarity-rare { color: #1565c0; }
+.ffd20-materia-tag.rarity-legendary { color: #b26a00; }
+.ffd20-school-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25em 1em;
+  margin: 0.5em 0;
+}
+.ffd20-multischool .controls a.disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}

@@ -1,19 +1,50 @@
 {
   "id": "ffd20-pf1-rules",
   "title": "FFd20 Rules for Pathfinder 1e",
-  "description": "Final Fantasy d20 rules on top of the Pathfinder 1e system: FFd20 spell schools, elemental damage types, conditions, skills (Drive, Knowledge (technology), Navigate, Pilot, Repair), item sub-types (Materia, Chef and Power weapons, alchemical items), languages, creature subtypes and MP change targets.",
-  "version": "0.1.0",
-  "compatibility": { "minimum": "14", "verified": "14" },
+  "description": "Final Fantasy d20 rules on top of the Pathfinder 1e system: FFd20 spell schools, elemental damage types, conditions, skills (Drive, Knowledge (technology), Navigate, Pilot, Repair), item sub-types (Materia, Chef and Power weapons, alchemical items), languages, creature subtypes and MP change targets. Adds the FFd20 MP pool (class MP, bonus MP, spell MP costs, MP damage, MP recovery on rest, token bars) and a materia UI.",
+  "version": "0.3.3",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
   "relationships": {
-    "systems": [{ "id": "pf1", "type": "system", "compatibility": { "minimum": "12" } }]
+    "systems": [
+      {
+        "id": "pf1",
+        "type": "system",
+        "compatibility": {
+          "minimum": "12"
+        }
+      }
+    ]
   },
   "authors": [
-    { "name": "Shou" },
-    { "name": "Ritsu Voices" }
+    {
+      "name": "Shou"
+    },
+    {
+      "name": "Ritsu Voices"
+    }
   ],
-  "esmodules": ["scripts/main.mjs"],
-  "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }],
-  "packFolders": [{ "name": "FFD20 Rules", "packs": ["ffd20-skills"], "color": "#996300" }],
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "FFD20 Rules",
+      "packs": [
+        "ffd20-skills"
+      ],
+      "color": "#996300"
+    }
+  ],
   "packs": [
     {
       "name": "ffd20-skills",
@@ -21,10 +52,21 @@
       "system": "pf1",
       "path": "packs/ffd20-skills",
       "type": "Item",
-      "ownership": { "PLAYER": "OBSERVER", "ASSISTANT": "OWNER" }
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
     }
   ],
   "license": "LICENSE.md",
   "url": "https://github.com/ScrapPlus/ffd20-pf1-rules",
-  "flags": { "upstream": { "system": "https://github.com/Ritsuna/Foundry_FFD20", "systemVersion": "12.11.11.0" } }
+  "flags": {
+    "upstream": {
+      "system": "https://github.com/Ritsuna/Foundry_FFD20",
+      "systemVersion": "12.11.11.0"
+    }
+  },
+  "styles": [
+    "styles/ffd20-rules.css"
+  ]
 }
