@@ -294,6 +294,9 @@ export function usesPool(profile) {
   const mode = item?.flags?.[FLAG]?.mpSource;
   if (mode === "pool") return true;
   if (mode === "own") return false;
+  // Default: use the pool only if the actor has one. A creature with spell points but no FFd20 casting
+  // class (an imported monster, for example) has max MP 0, so it keeps its own spell points.
+  if (!(item.actor.system?.attributes?.mp?.max > 0)) return false;
   return game.settings.get(MODULE_ID, "mpPoolDefault");
 }
 
