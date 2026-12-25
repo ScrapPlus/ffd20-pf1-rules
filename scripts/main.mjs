@@ -145,6 +145,11 @@ function extendConfig() {
     if (bt && !cfg.buffTargetCategories?.[bt.category]) bt.category = "misc";
   }
 
+  // PF1's inventory only lists items whose sub-type is in some section's filter, and hides the rest.
+  // Show materia in the Equipment section.
+  const equipment = cfg.sheetSections?.inventory?.equipment?.filters?.find((f) => f.type === "equipment");
+  if (equipment?.subTypes && !equipment.subTypes.includes("materia")) equipment.subTypes.push("materia");
+
   // Skill preset: PF1 core skills plus the FFd20 extras (Drive, Knowledge (technology), Navigate, Pilot, Repair).
   // GMs pick it in PF1's campaign setup.
   if (cfg.skillPresets) {

@@ -33,11 +33,14 @@ export const isManaAction = (action) => !!action?.flags?.[FLAG]?.manadamage;
  * @returns {boolean}
  */
 export function inferManaDamage(options) {
-  // 1. Someone already decided (dialog checkbox, macro, inline link)
+  // 1. Someone already decided (dialog checkbox, macro)
   if (typeof options.asManaDamage === "boolean") return options.asManaDamage;
 
+  // An inline "@Damage[...;mp]" link was clicked
+  if (isManaLink(options.element)) return true;
+
   // 2. The chat card of an action marked "MP damage" (we store this on the message, see generateChatMetadata below)
-  if (options.message?.system?.config?.[FLAG]?.manadamage) return true;
+  if (options.message?.flags?.[FLAG]?.manadamage) return true;
 
   // 3. The action itself, when PF1 passes it along
   if (isManaAction(options.action)) return true;
@@ -115,8 +118,8 @@ function patchActionUse() {
   proto.generateChatMetadata = function (...args) {
     const metadata = origMeta.apply(this, args);
     if (isManaAction(this.action)) {
-      metadata.config ??= {};
-      metadata.config[FLAG] = { manadamage: true };
+      // PF1's message data model drops keys it doesn't know, so this goes in the message's flags instead
+      foundry.utils.setProperty(this.shared.messageData, `flags.${FLAG}.manadamage`, true);
     }
     return metadata;
   };
@@ -164,26 +167,12 @@ function onRenderApplyDamage(app, html) {
  * PF1 turns text like `@Damage[2d6;nonlethal]` into a clickable link. The options after `;` become
  * `data-` attributes on the link, so `@Damage[2d6;mp]` produces `data-mp="true"`.
  *
- * PF1's click handler doesn't know about `mp`, and its options object is built inside the handler where
- * we cannot reach it. So we listen for the click ourselves, a moment earlier ("capture" phase), and
- * remember that the next applyDamage call came from an MP link. mp.mjs's wrapper reads `pendingManaLink`.
+ * PF1 passes the clicked link along as `options.element`, both to a direct applyDamage call and to the
+ * Apply Damage dialog, so we can read our attribute from it for every target.
  */
-export let pendingManaLink = false;
-
-function onInlineClick(event) {
-  const a = event.target?.closest?.("a[data-handler='health'], a[data-command='damage'], a[data-command='heal']");
-  if (!a) return;
-  const ds = a.dataset;
-  pendingManaLink = !!(ds.mp || ds.manadamage || ds.manapoint);
-  // Forget it shortly after, so a later unrelated Apply is not affected
-  if (pendingManaLink) setTimeout(() => (pendingManaLink = false), 2000);
-}
-
-/** Called by mp.mjs once it has used the flag. */
-export function consumeManaLink() {
-  const was = pendingManaLink;
-  pendingManaLink = false;
-  return was;
+function isManaLink(element) {
+  const ds = element?.dataset;
+  return !!(ds && (ds.mp || ds.manadamage || ds.manapoint));
 }
 
 /* -------------------------------------------- */
@@ -194,8 +183,6 @@ export function consumeManaLink() {
 export function initManaDamage() {
   Hooks.on("renderActionSheet", onRenderActionSheet);
   Hooks.on("renderApplyDamage", onRenderApplyDamage);
-  // `true` = capture phase: we see the click before PF1's own handler on the link
-  document.addEventListener("click", onInlineClick, true);
 }
 
 /** Runs during "setup": PF1's classes exist by now, so we can wrap their methods. */

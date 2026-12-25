@@ -2,7 +2,7 @@
   "id": "ffd20-pf1-rules",
   "title": "FFd20 Rules for Pathfinder 1e",
   "description": "Final Fantasy d20 rules on top of the Pathfinder 1e system: FFd20 spell schools, elemental damage types, conditions, skills (Drive, Knowledge (technology), Navigate, Pilot, Repair), item sub-types (Materia, Chef and Power weapons, alchemical items), languages, creature subtypes and MP change targets. Adds the FFd20 MP pool (class MP, bonus MP, spell MP costs, MP damage, MP recovery on rest, token bars) and a materia UI.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "compatibility": {
     "minimum": "14",
     "verified": "14"

@@ -98,12 +98,20 @@ function patchDefenses() {
         .filter((entry) => (entry.types.size ?? entry.types.length) > 0); // resistance to only acid: gone
     }
 
-    // Immunities (di) and vulnerabilities (dv) hold a Set of ids in `.total`. We add the FFd20 ids
-    // next to the old ones instead of rebuilding PF1's object.
+    // Immunities (di) and vulnerabilities (dv) keep ids in two Sets: `standard` (ids in the registry) and
+    // `custom` (anything else, which includes PF1's types once they are hidden). `total` is only computed
+    // from those two, so the translation has to go into the Sets of a copy.
     for (const key of ["di", "dv"]) {
-      const total = defs[key]?.total;
-      if (!(total instanceof Set)) continue;
-      for (const id of [...total]) if (ELEMENT_MAP[id]) total.add(ELEMENT_MAP[id]);
+      const trait = defs[key];
+      if (!(trait?.standard instanceof Set) || typeof trait.clone !== "function") continue;
+      const mapped = trait.clone();
+      for (const id of trait.total) {
+        if (!(id in ELEMENT_MAP)) continue;
+        mapped.standard.delete(id);
+        mapped.custom.delete(id);
+        if (ELEMENT_MAP[id]) mapped.standard.add(ELEMENT_MAP[id]);
+      }
+      copy[key] = mapped;
     }
     return copy;
   };

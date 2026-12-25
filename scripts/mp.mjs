@@ -16,7 +16,7 @@
  *   points (flag `ffd20-pf1.mpSource` = "pool" | "own"; empty follows the world setting).
  */
 
-import { inferManaDamage, consumeManaLink } from "./mana-damage.mjs";
+import { inferManaDamage } from "./mana-damage.mjs";
 
 import { MODULE_ID, FLAG } from "./constants.mjs";
 
@@ -407,9 +407,7 @@ function patchApplyDamage() {
   const proto = CONFIG.Actor.documentClass.prototype;
   const orig = proto.applyDamage;
   proto.applyDamage = async function (value = 0, options = {}) {
-    // An inline "@Damage[...;mp]" link clicked a moment ago counts as an explicit choice
-    if (options.asManaDamage === undefined && consumeManaLink()) options.asManaDamage = true;
-    // Work out whether this is MP damage (checkbox, chat card, action, or damage type). See mana-damage.mjs.
+    // Work out whether this is MP damage (checkbox, inline link, chat card, action, or damage type). See mana-damage.mjs.
     options.asManaDamage = inferManaDamage(options);
     if (!options.asManaDamage || !this.system?.attributes?.mp) return orig.call(this, value, options);
 
@@ -471,6 +469,18 @@ function patchTokenBars() {
       ["attributes", "mp", "temp"],
     ]) if (!has(result.value, p)) result.value.push(p);
     return result;
+  };
+
+  // Foundry only lets you type into a bar whose value is in the saved data model, so MP came out read-only.
+  // onModifyTokenAttribute below does the saving. Like PF1's hit point bar, the value shown includes temp MP.
+  const origBar = cls.prototype.getBarAttribute;
+  cls.prototype.getBarAttribute = function (...args) {
+    const data = origBar.apply(this, args);
+    if (data?.type === "bar" && data.attribute === "attributes.mp") {
+      data.value += Number(this.actor?.system?.attributes?.mp?.temp) || 0;
+      data.editable = true;
+    }
+    return data;
   };
 }
 
